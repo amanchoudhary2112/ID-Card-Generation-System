@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Upload - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="fas fa-file-upload text-primary"></i> Bulk Upload Students</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-upload"></i> Upload Files</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle"></i> Instructions:</h6>
+                    <ul class="mb-0">
+                        <li><strong>Excel/CSV File:</strong> Required columns are `name`, `roll_number`, `class_name`, `section`, `date_of_birth`, `contact_info`, `father_name`, `mother_name`.</li>
+                        <li><strong>Photos ZIP File (Optional):</strong> For photos to match, filenames inside the ZIP must follow this exact format:
+                            <ul>
+                                <li>`[roll_number]_s.jpg` for the student's photo.</li>
+                                <li>`[roll_number]_f.jpg` for the father's photo.</li>
+                                <li>`[roll_number]_m.jpg` for the mother's photo.</li>
+                            </ul>
+                            Example: `12345_.jpg`, `12345_f.png`.
+                        </li>
+                        <li><a href="#" class="text-primary">Download Sample Excel File</a></li>
+                    </ul>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.excel_file.label(class="form-label fw-bold") }}
+                        {{ form.excel_file(class="form-control") }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.photos_zip.label(class="form-label fw-bold") }}
+                        {{ form.photos_zip(class="form-control") }}
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-success btn-lg") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

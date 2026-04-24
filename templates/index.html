@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* --- Premium Landing Page Styling --- */
+    
+    .landing-hero {
+        background: linear-gradient(135deg, rgba(35, 57, 133, 0.95) 0%, rgba(0, 174, 239, 0.85) 100%);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 28px;
+        padding: 4.5rem 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(35, 57, 133, 0.15);
+        margin-bottom: 4rem;
+    }
+
+    /* Ambient floating lights inside the hero banner */
+    .landing-hero::before {
+        content: '';
+        position: absolute;
+        top: -50px; left: -50px;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: floatSlow 8s infinite alternate ease-in-out;
+    }
+    
+    .landing-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -100px; right: -50px;
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(0,255,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: floatSlow 10s infinite alternate-reverse ease-in-out;
+    }
+
+    @keyframes floatSlow {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(30px, 30px); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-badge {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(5px);
+    }
+
+    /* Glassmorphism Action Cards */
+    .portal-card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 1);
+        border-radius: 24px;
+        padding: 3rem 2rem;
+        height: 100%;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 10px 30px rgba(35, 57, 133, 0.05);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .portal-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 25px 45px rgba(35, 57, 133, 0.12);
+        border-color: rgba(0, 174, 239, 0.4);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Gradient Icon Wrappers */
+    .portal-icon-wrapper {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: white;
+        margin-bottom: 1.8rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .portal-card:hover .portal-icon-wrapper {
+        transform: scale(1.1);
+    }
+
+    .grad-student { background: linear-gradient(135deg, #0d6efd 0%, #00AEEF 100%); box-shadow: 0 10px 20px rgba(13, 110, 253, 0.3); }
+    .grad-faculty { background: linear-gradient(135deg, #198754 0%, #20c997 100%); box-shadow: 0 10px 20px rgba(25, 135, 84, 0.3); }
+    .grad-verify { background: linear-gradient(135deg, #6f42c1 0%, #d63384 100%); box-shadow: 0 10px 20px rgba(111, 66, 193, 0.3); }
+
+    /* Instructions Panel */
+    .instruction-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 1);
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(35, 57, 133, 0.05);
+        padding: 4rem 2rem;
+    }
+
+    .step-box {
+        position: relative;
+        z-index: 1;
+        padding: 1.5rem;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+
+    .step-box:hover {
+        transform: translateY(-5px);
+    }
+
+    /* The "Watermark" large number effect */
+    .step-watermark {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 6rem;
+        font-weight: 900;
+        color: rgba(0, 174, 239, 0.08);
+        z-index: -1;
+        line-height: 1;
+        font-family: 'Arial', sans-serif;
+    }
+
+    .step-icon {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--nielit-blue), var(--nielit-accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<!-- Premium Hero Section -->
+<div class="landing-hero text-center">
+    <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-id-badge me-2"></i>Official Registration Portal</div>
+        <h1 class="display-4 fw-bold mb-3" style="letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0,0,0,0.1);">NIELIT ID Card System</h1>
+        <p class="lead mb-0 opacity-75 mx-auto" style="max-width: 700px; font-weight: 500;">
+            Welcome to the centralized portal for National Institute of Electronics & Information Technology. Register your details securely to generate your official institutional identification.
+        </p>
+    </div>
+</div>
+
+<!-- Main Portals Container -->
+<div class="row g-4 mb-5">
+    
+    <!-- Student Portal -->
+    <div class="col-lg-4 col-md-6">
+        <div class="portal-card">
+            <div class="portal-icon-wrapper grad-student">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <h4 class="fw-bold mb-3" style="color: var(--nielit-blue);">Student Portal</h4>
+            <p class="text-muted mb-4 flex-grow-1" style="font-size: 0.95rem;">
+                Official student registration. Enter your academic details to generate a digital and printable ID card.
+            </p>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm" style="font-weight: 600;">
+                Register Student <i class="fas fa-arrow-right ms-2" style="font-size: 0.8rem;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Faculty Portal -->
+    <div class="col-lg-4 col-md-6">
+        <div class="portal-card">
+            <div class="portal-icon-wrapper grad-faculty">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h4 class="fw-bold mb-3" style="color: var(--nielit-blue);">Faculty Portal</h4>
+            <p class="text-muted mb-4 flex-grow-1" style="font-size: 0.95rem;">
+                Registration for newly joined or existing NIELIT faculty members and institutional staff.
+            </p>
+            <a href="{{ url_for('add_faculty') }}" class="btn btn-success btn-lg w-100 rounded-pill shadow-sm" style="font-weight: 600;">
+                Register Faculty <i class="fas fa-arrow-right ms-2" style="font-size: 0.8rem;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Verify / Lookup Portal -->
+    <div class="col-lg-4 col-md-12">
+        <div class="portal-card">
+            <div class="portal-icon-wrapper grad-verify">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h4 class="fw-bold mb-3" style="color: var(--nielit-blue);">Verify Details</h4>
+            <p class="text-muted mb-4 flex-grow-1" style="font-size: 0.95rem;">
+                View, verify, and validate existing registered profiles to ensure all institutional records are accurate.
+            </p>
+            <a href="{{ url_for('faculty_lookup') }}" class="btn text-white btn-lg w-100 rounded-pill shadow-sm" style="background: linear-gradient(135deg, #6f42c1, #d63384); font-weight: 600;">
+                Lookup Details <i class="fas fa-search ms-2" style="font-size: 0.8rem;"></i>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Instructions Section -->
+<div class="instruction-panel mb-5">
+    <div class="text-center mb-5 pb-2">
+        <h3 class="fw-bold" style="color: var(--nielit-blue);">Registration Protocol</h3>
+        <p class="text-muted mx-auto" style="max-width: 600px;">
+            Please adhere to the following institutional guidelines to ensure a successful submission and seamless ID generation.
+        </p>
+    </div>
+
+    <div class="row text-center g-4">
+        <!-- Step 1 -->
+        <div class="col-md-4">
+            <div class="step-box">
+                <div class="step-watermark">01</div>
+                <div class="step-icon"><i class="fas fa-camera"></i></div>
+                <h5 class="fw-bold text-dark">Prepare Photograph</h5>
+                <p class="text-muted small mt-2">
+                    A recent, clear, passport-style photograph is strictly required. Ensure it is in .JPG or .PNG format and under 1MB.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Step 2 -->
+        <div class="col-md-4">
+            <div class="step-box">
+                <div class="step-watermark">02</div>
+                <div class="step-icon"><i class="fas fa-file-signature"></i></div>
+                <h5 class="fw-bold text-dark">Complete Details</h5>
+                <p class="text-muted small mt-2">
+                    Select the appropriate portal above. Fill in all mandatory personal and professional fields accurately without typos.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-4">
+            <div class="step-box">
+                <div class="step-watermark">03</div>
+                <div class="step-icon"><i class="fas fa-id-card-clip"></i></div>
+                <h5 class="fw-bold text-dark">Generation & Print</h5>
+                <p class="text-muted small mt-2">
+                    Upon successful submission, your digital profile is established and sent to the administration for final printing.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

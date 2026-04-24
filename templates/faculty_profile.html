@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}{{ faculty.name }} - Faculty Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card overflow-hidden">
+            <div class="card-header text-center">
+                <h2 class="card-title mb-0">{{ faculty.name }}</h2>
+                <p class="text-white-50 mb-0">Faculty Profile</p>
+            </div>
+            <div class="card-body p-4" style="background: #fff;">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center">
+
+                        {% if faculty.photo_path %}
+                            <img src="{{ url_for('uploaded_file', filename=faculty.photo_path.split('/uploads/')[-1]) }}"
+                                 alt="Faculty Photo" class="img-fluid profile-photo mb-3">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center profile-photo mb-3">
+                                <i class="fas fa-user-tie fa-4x text-muted"></i>
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="col-md-8">
+                        <table class="table table-borderless profile-table">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-id-badge me-2 text-primary"></i>Employee ID:</td>
+                                    <td>{{ faculty.employee_id }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-user-tie me-2 text-primary"></i>Designation:</td>
+                                    <td>{{ faculty.designation }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-briefcase me-2 text-primary"></i>Employment:</td>
+                                    <td>{{ faculty.employment_type }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-birthday-cake me-2 text-primary"></i>Date of Birth:</td>
+                                    <td>{{ faculty.date_of_birth.strftime('%d %B, %Y') if faculty.date_of_birth else 'N/A' }}</td>
+                                </tr>
+                                 <tr>
+                                    <td class="fw-bold"><i class="fas fa-tint me-2 text-danger"></i>Blood Group:</td>
+                                    <td>{{ faculty.blood_group or 'N/A' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-user-friends me-2 text-primary"></i>Father's Name:</td>
+                                    <td>{{ faculty.father_name or 'N/A' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-phone me-2 text-primary"></i>Contact:</td>
+                                    <td>{{ faculty.contact_info }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold"><i class="fas fa-map-marker-alt me-2 text-primary"></i>Address:</td>
+                                    <td>{{ faculty.address or 'N/A' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 pt-4 border-top">
+                     <a href="{{ url_for('faculty_lookup') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Lookup
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-photo {
+        width: 180px;
+        height: 220px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 5px solid var(--nielit-blue); /* Using primary color for faculty */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .profile-table td {
+        padding: 0.75rem 0.5rem;
+        vertical-align: middle;
+    }
+    .profile-table td:first-child {
+        width: 35%;
+    }
+</style>
+{% endblock %}

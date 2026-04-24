@@ -1,0 +1,613 @@
+{% extends "base.html" %}
+
+{% block title %}Template Designer - Admin Panel{% endblock %}
+
+{% block styles %}
+<style>
+    .image-placeholder {
+        background: rgba(0, 123, 255, 0.2);
+        border: 2px dashed #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #007bff;
+        overflow: hidden;
+    }
+    .resizer {
+        width: 10px;
+        height: 10px;
+        background: #007bff;
+        position: absolute;
+        border: 1px solid white;
+    }
+    .resizer.br {
+        bottom: -5px;
+        right: -5px;
+        cursor: nwse-resize;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="fas fa-paint-brush text-primary"></i> Template Designer</h2>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> <strong>Note:</strong> Drag fields from the "Available Fields" list onto the template. Select a field to edit its properties.
+        </div>
+        <hr>
+    </div>
+</div>
+
+<div class="row mb-3 align-items-center">
+    <div class="col-md-auto">
+        <div class="btn-group me-2">
+            <button id="zoom-in" class="btn btn-outline-secondary"><i class="fas fa-search-plus"></i></button>
+            <button id="zoom-out" class="btn btn-outline-secondary"><i class="fas fa-search-minus"></i></button>
+            <span class="btn btn-outline-secondary disabled" id="zoom-level">100%</span>
+        </div>
+    </div>
+    <div class="col-md-auto">
+        <button id="preview-btn" class="btn btn-info"><i class="fas fa-eye"></i> Preview Sample ID</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-image"></i> Template Canvas</h5>
+            </div>
+            <div class="card-body" style="overflow: auto;">
+                <div id="template-container" class="position-relative border" data-csrf="{{ csrf_token() }}" style="width: 600px; height: 900px; margin: 0 auto; background: white; overflow: visible; transform-origin: top left; transition: transform 0.2s;">
+                    <img id="template-image" src="{{ url_for('uploaded_file', filename=template.template_path) }}"
+                         alt="Template" style="width: 100%; height: 100%; object-fit: contain; position: absolute; top:0; left:0; z-index: 1;"
+                         onerror="this.src='{{ url_for('static', filename='uploads/templates/pm_shri_template.png') }}';">
+
+                    {% for field in template.fields %}
+                        {% if field.field_name in ['photo', 'father_photo', 'mother_photo', 'qr_code'] %}
+                            <div class="draggable-field image-placeholder"
+                                 data-field-id="{{ field.id }}"
+                                 data-field-name="{{ field.field_name }}"
+                                 style="position: absolute; left: {{ field.x_position }}px; top: {{ field.y_position }}px;
+                                        width: {{ field.width or 150 }}px; height: {{ field.height or 180 }}px;
+                                        cursor: move; z-index: 1000;">
+                                <i class="fas {{ 'fa-camera' if 'photo' in field.field_name else 'fa-qrcode' }} fa-2x"></i>
+                                <small>{{ field.field_label }}</small>
+                                <div class="resizer br"></div>
+                            </div>
+                        {% else %}
+                            <div class="draggable-field"
+                                 data-field-id="{{ field.id }}"
+                                 data-field-name="{{ field.field_name }}"
+                                 style="position: absolute; left: {{ field.x_position }}px; top: {{ field.y_position }}px; cursor: move; padding: 5px; background: rgba(255,255,0,0.3); border: 1px dashed #ccc; z-index: 1000; min-width: 100px; text-align: center; font-size: 12px; transform: rotate({{ field.rotation or 0 }}deg);">
+                                <span class="field-text">{{ field.field_label }}</span>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-sliders-h"></i> Field Properties</h5>
+            </div>
+            <div class="card-body">
+                <div id="field-properties" class="d-none">
+                    <input type="hidden" id="field-id">
+                    <div class="mb-3">
+                        <label class="form-label">Field Name</label>
+                        <input type="text" id="field-name" class="form-control" readonly>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">X Pos</label>
+                            <input type="number" id="field-x" class="form-control" value="0">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Y Pos</label>
+                            <input type="number" id="field-y" class="form-control" value="0">
+                        </div>
+                    </div>
+
+                    <div id="image-props" style="display: none;">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Width</label>
+                                <input type="number" id="field-width" class="form-control">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Height</label>
+                                <input type="number" id="field-height" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="text-props" style="display: none;">
+                         <div class="mb-3">
+                            <label class="form-label">Font Size</label>
+                            <input type="number" id="field-font-size" class="form-control" value="16" min="8" max="72">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Font Family</label>
+                            <select id="field-font-family" class="form-control">
+                                <option value="arial.ttf">Arial</option>
+                                <option value="times.ttf">Times New Roman</option>
+                                <option value="Inter-Regular.ttf">Inter</option>
+                                <option value="Roboto-Regular.ttf">Roboto</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Font Color</label>
+                            <input type="color" id="field-color" class="form-control form-control-color" value="#000000">
+                        </div>
+                        <div class="mb-3 form-check form-switch d-inline-block me-3">
+                            <input type="checkbox" id="field-bold" class="form-check-input">
+                            <label class="form-check-label" for="field-bold">Bold</label>
+                        </div>
+                        <div class="mb-3 form-check form-switch d-inline-block">
+                            <input type="checkbox" id="field-italic" class="form-check-input">
+                            <label class="form-check-label" for="field-italic">Italic</label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Alignment</label>
+                            <select id="field-alignment" class="form-control">
+                                <option value="left">Left</option>
+                                <option value="center">Center</option>
+                                <option value="right">Right</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rotation: <span id="rotation-value">0°</span></label>
+                            <input type="range" id="field-rotation" class="form-range" min="0" max="360" value="0">
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" id="field-active" class="form-check-input" checked>
+                        <label class="form-check-label" for="field-active">Show on ID Card</label>
+                    </div>
+
+                    <button id="delete-field-btn" class="btn btn-danger w-100 mt-2">Delete Field</button>
+                </div>
+                <div id="no-field-selected" class="text-center text-muted">
+                    <i class="fas fa-mouse-pointer fa-3x mb-2"></i>
+                    <p>Select a field to edit</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-layer-group"></i> Available Fields</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group" id="available-fields">
+                    <div class="list-group-item draggable" draggable="true" data-field-name="name" data-field-label="Name"><i class="fas fa-user me-2"></i> Name</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="date_of_birth" data-field-label="DOB"><i class="fas fa-birthday-cake me-2"></i> DOB</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="father_name" data-field-label="Father's Name"><i class="fas fa-male me-2"></i> Father's Name</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="blood_group" data-field-label="Blood Group"><i class="fas fa-tint me-2"></i> Blood Group</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="contact_info" data-field-label="Contact"><i class="fas fa-phone me-2"></i> Contact</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="address" data-field-label="Address"><i class="fas fa-map-marker-alt me-2"></i> Address</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="photo" data-field-label="Photo"><i class="fas fa-camera me-2"></i> Photo</div>
+                    <div class="list-group-item draggable" draggable="true" data-field-name="qr_code" data-field-label="QR Code"><i class="fas fa-qrcode me-2"></i> QR Code</div>
+
+                    {% if template.template_type == 'student' or template.template_type == 'parent' %}
+                        <div class="list-group-item draggable" draggable="true" data-field-name="mother_name" data-field-label="Mother's Name"><i class="fas fa-female me-2"></i> Mother's Name</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="roll_number" data-field-label="Admission Number"><i class="fas fa-id-card me-2"></i> Admission No.</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="class_info" data-field-label="Class Information"><i class="fas fa-chalkboard-teacher me-2"></i> Class Info</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="session_year" data-field-label="Session Year"><i class="fas fa-calendar-alt me-2"></i> Session Year</div>
+                    {% endif %}
+
+                    {% if template.template_type == 'parent' %}
+                        <div class="list-group-item draggable" draggable="true" data-field-name="father_photo" data-field-label="Father Photo"><i class="fas fa-male me-2"></i> Father Photo</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="mother_photo" data-field-label="Mother Photo"><i class="fas fa-female me-2"></i> Mother Photo</div>
+                    {% endif %}
+
+                    {% if template.template_type == 'faculty' %}
+                        <div class="list-group-item draggable" draggable="true" data-field-name="employee_id" data-field-label="Employee ID"><i class="fas fa-id-badge me-2"></i> Employee ID</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="designation" data-field-label="Designation"><i class="fas fa-briefcase me-2"></i> Designation</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="employment_type" data-field-label="Employment Type"><i class="fas fa-file-contract me-2"></i> Employment Type</div>
+                        <div class="list-group-item draggable" draggable="true" data-field-name="valid_upto" data-field-label="Valid Upto"><i class="fas fa-calendar-check me-2"></i> Valid Upto</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12 text-center">
+        <button id="reset-template-btn" class="btn btn-warning me-2">
+            <i class="fas fa-undo"></i> Reset All Fields
+        </button>
+        <a href="{{ url_for('manage_templates') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Templates
+        </a>
+    </div>
+</div>
+
+<div class="modal fade" id="preview-modal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Sample ID Card Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="preview-image" src="" class="img-fluid" alt="Preview">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const templateImage = document.getElementById('template-image');
+    const templateContainer = document.getElementById('template-container');
+    const csrfToken = templateContainer.dataset.csrf;
+    // --- NEW DYNAMIC CANVAS SIZING LOGIC ---
+    // This function makes the design area match the background image's shape perfectly.
+    function adjustCanvasToImage() {
+        const imageWidth = templateImage.naturalWidth;
+        const imageHeight = templateImage.naturalHeight;
+
+        if (imageWidth > 0 && imageHeight > 0) {
+            // Set a base width for the designer.
+            const baseWidth = 600;
+
+            // Calculate the correct height to maintain the image's aspect ratio.
+            const aspectRatio = imageHeight / imageWidth;
+            const newHeight = Math.round(baseWidth * aspectRatio);
+
+            // Apply the new, perfectly matched dimensions to the canvas.
+            templateContainer.style.width = baseWidth + 'px';
+            templateContainer.style.height = newHeight + 'px';
+        }
+    }
+    // --- END OF NEW LOGIC ---
+
+    // This ensures the canvas resizes as soon as the image is loaded.
+    if (templateImage.complete) {
+        adjustCanvasToImage();
+    } else {
+        templateImage.onload = adjustCanvasToImage;
+    }
+
+    // The `object-fit` property should be 'fill' to ensure the image stretches
+    // to the container boundaries, removing any possibility of margins.
+    templateImage.style.objectFit = 'fill';
+
+    let selectedField = null;
+    let zoomLevel = 1;
+
+    // Draggable field setup from sidebar
+    document.querySelectorAll('.draggable').forEach(field => {
+        field.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('application/json', JSON.stringify({
+                name: field.dataset.fieldName,
+                label: field.dataset.fieldLabel
+            }));
+        });
+    });
+
+    // Drop handling on the canvas
+    templateContainer.addEventListener('dragover', (e) => e.preventDefault());
+    templateContainer.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const data = JSON.parse(e.dataTransfer.getData('application/json'));
+        const rect = templateContainer.getBoundingClientRect();
+        let x = (e.clientX - rect.left) / zoomLevel;
+        let y = (e.clientY - rect.top) / zoomLevel;
+
+
+        fetch('/admin/create_field', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({
+                template_id: {{ template.id|tojson }},
+                field_name: data.name,
+                field_label: data.label,
+                x_position: Math.round(x),
+                y_position: Math.round(y)
+            })
+        }).then(response => response.json()).then(result => {
+            if (result.success) {
+                createFieldElement(result);
+            }
+        });
+    });
+
+    // Initialize all existing fields
+    document.querySelectorAll('.draggable-field').forEach(field => {
+        makeDraggable(field);
+        if (field.classList.contains('image-placeholder')) {
+            makeResizable(field);
+        }
+    });
+
+    // Function to dynamically create a new field element
+    function createFieldElement(data) {
+        const fieldName = data.field_name;
+        const isImageField = fieldName.includes('photo') || fieldName.includes('qr_code');
+        let newField;
+
+        if (isImageField) {
+            newField = document.createElement('div');
+            newField.className = 'draggable-field image-placeholder';
+            newField.style.width = (data.width || 150) + 'px';
+            newField.style.height = (data.height || 180) + 'px';
+            const iconClass = fieldName.includes('photo') ? 'fa-camera' : 'fa-qrcode';
+            newField.innerHTML = `
+                <i class="fas ${iconClass} fa-2x"></i>
+                <small>${data.field_label}</small>
+                <div class="resizer br"></div>`;
+            makeResizable(newField);
+        } else {
+            newField = document.createElement('div');
+            newField.className = 'draggable-field';
+            newField.style.padding = '5px';
+            newField.style.background = 'rgba(255,255,0,0.3)';
+            newField.style.border = '1px dashed #ccc';
+            newField.style.minWidth = '100px';
+            newField.style.textAlign = 'center';
+            newField.style.fontSize = '12px';
+            newField.innerHTML = `<span class="field-text">${data.field_label}</span>`;
+        }
+
+        newField.dataset.fieldId = data.field_id;
+        newField.dataset.fieldName = fieldName;
+        newField.style.position = 'absolute';
+        newField.style.left = data.x + 'px';
+        newField.style.top = data.y + 'px';
+        newField.style.cursor = 'move';
+        newField.style.zIndex = '1000';
+
+        templateContainer.appendChild(newField);
+        makeDraggable(newField);
+        selectField(newField);
+    }
+
+    // UI controls for zoom
+    document.getElementById('zoom-in').addEventListener('click', () => {
+        zoomLevel = Math.min(zoomLevel + 0.1, 2);
+        updateZoom();
+    });
+    document.getElementById('zoom-out').addEventListener('click', () => {
+        zoomLevel = Math.max(zoomLevel - 0.1, 0.5);
+        updateZoom();
+    });
+
+    function updateZoom() {
+        templateContainer.style.transform = `scale(${zoomLevel})`;
+        document.getElementById('zoom-level').textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    // Preview and Reset buttons
+    document.getElementById('preview-btn').addEventListener('click', () => {
+        const previewUrl = `/admin/preview_template/{{ template.id }}`;
+        fetch(previewUrl)
+            .then(response => response.blob())
+            .then(blob => {
+                document.getElementById('preview-image').src = URL.createObjectURL(blob);
+                new bootstrap.Modal(document.getElementById('preview-modal')).show();
+            });
+    });
+
+    document.getElementById('reset-template-btn').addEventListener('click', () => {
+        if (confirm('Are you sure you want to delete all fields from this template?')) {
+            fetch(`/admin/reset_template`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ template_id: {{ template.id|tojson }} })
+            }).then(response => response.json()).then(data => {
+                if (data.success) location.reload();
+            });
+        }
+    });
+
+    function selectField(field) {
+        if (selectedField) {
+            selectedField.style.outline = 'none';
+        }
+        selectedField = field;
+        selectedField.style.outline = '2px solid #0d6efd';
+
+        document.getElementById('field-properties').classList.remove('d-none');
+        document.getElementById('no-field-selected').classList.add('d-none');
+
+        const fieldId = field.dataset.fieldId;
+        fetch(`/admin/get_field/${fieldId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const d = data.field;
+                    const isImageField = d.field_name.includes('photo') || d.field_name.includes('qr_code');
+
+                    document.getElementById('image-props').style.display = isImageField ? 'block' : 'none';
+                    document.getElementById('text-props').style.display = isImageField ? 'none' : 'block';
+
+                    document.getElementById('field-id').value = d.id;
+                    document.getElementById('field-name').value = d.field_label;
+                    document.getElementById('field-x').value = d.x_position;
+                    document.getElementById('field-y').value = d.y_position;
+                    document.getElementById('field-active').checked = d.is_active;
+
+                    if (isImageField) {
+                        document.getElementById('field-width').value = d.width;
+                        document.getElementById('field-height').value = d.height;
+                    } else {
+                        document.getElementById('field-font-size').value = d.font_size || 16;
+                        document.getElementById('field-color').value = d.font_color || '#000000';
+                        document.getElementById('field-font-family').value = d.font_family || 'arial.ttf';
+                        document.getElementById('field-bold').checked = d.is_bold || false;
+                        document.getElementById('field-italic').checked = d.is_italic || false;
+                        document.getElementById('field-alignment').value = d.text_alignment || 'left';
+                        document.getElementById('field-rotation').value = d.rotation || 0;
+                        document.getElementById('rotation-value').textContent = (d.rotation || 0) + '°';
+                    }
+                }
+            });
+    }
+
+    function saveFieldChanges() {
+        if (!selectedField) return;
+
+        const fieldId = selectedField.dataset.fieldId;
+        const isImageField = selectedField.dataset.fieldName.includes('photo') || selectedField.dataset.fieldName.includes('qr_code');
+
+        let payload = {
+            field_id: fieldId,
+            x: parseInt(document.getElementById('field-x').value),
+            y: parseInt(document.getElementById('field-y').value),
+            is_active: document.getElementById('field-active').checked
+        };
+
+        if (isImageField) {
+            payload.width = parseInt(document.getElementById('field-width').value);
+            payload.height = parseInt(document.getElementById('field-height').value);
+        } else {
+            payload.font_size = parseInt(document.getElementById('field-font-size').value);
+            payload.font_color = document.getElementById('field-color').value;
+            payload.font_family = document.getElementById('field-font-family').value;
+            payload.is_bold = document.getElementById('field-bold').checked;
+            payload.is_italic = document.getElementById('field-italic').checked;
+            payload.text_alignment = document.getElementById('field-alignment').value;
+            payload.rotation = parseInt(document.getElementById('field-rotation').value);
+        }
+
+        fetch('/admin/save_field_position', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+
+            },
+            body: JSON.stringify(payload)
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                selectedField.style.left = payload.x + 'px';
+                selectedField.style.top = payload.y + 'px';
+                if (isImageField) {
+                    selectedField.style.width = payload.width + 'px';
+                    selectedField.style.height = payload.height + 'px';
+                } else {
+                    selectedField.style.transform = `rotate(${payload.rotation}deg)`;
+                }
+            }
+        });
+    }
+
+    document.getElementById('field-properties').addEventListener('change', saveFieldChanges);
+    document.getElementById('field-rotation').addEventListener('input', (e) => {
+        document.getElementById('rotation-value').textContent = e.target.value + '°';
+    });
+
+    document.getElementById('delete-field-btn').addEventListener('click', () => {
+        if (selectedField && confirm('Delete this field?')) {
+            fetch(`/admin/delete_field/${selectedField.dataset.fieldId}`, {
+                method: 'DELETE' ,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                        }
+                    })
+                .then(res => {
+                    if (res.ok) {
+                        selectedField.remove();
+                        selectedField = null;
+                        document.getElementById('field-properties').classList.add('d-none');
+                        document.getElementById('no-field-selected').classList.remove('d-none');
+                    }
+                });
+        }
+    });
+
+    function makeDraggable(element) {
+        let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+        element.addEventListener('mousedown', dragMouseDown);
+
+        function dragMouseDown(e) {
+            if (e.target.classList.contains('resizer')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+            document.onmouseup = closeDragElement;
+            document.onmousemove = elementDrag;
+            selectField(element);
+        }
+
+        function elementDrag(e) {
+            e.preventDefault();
+            pos1 = pos3 - e.clientX;
+            pos2 = pos4 - e.clientY;
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+
+            let newX = element.offsetLeft - pos1 / zoomLevel;
+            let newY = element.offsetTop - pos2 / zoomLevel;
+
+            element.style.left = newX + 'px';
+            element.style.top = newY + 'px';
+            document.getElementById('field-x').value = Math.round(newX);
+            document.getElementById('field-y').value = Math.round(newY);
+        }
+
+        function closeDragElement() {
+            document.onmouseup = null;
+            document.onmousemove = null;
+            saveFieldChanges();
+        }
+    }
+
+    function makeResizable(element) {
+        const resizer = element.querySelector('.resizer.br');
+        if (!resizer) return;
+        let original_w = 0, original_h = 0, original_x = 0, original_y = 0;
+        resizer.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            original_w = parseFloat(getComputedStyle(element, null).getPropertyValue('width').replace('px', ''));
+            original_h = parseFloat(getComputedStyle(element, null).getPropertyValue('height').replace('px', ''));
+            original_x = e.clientX;
+            original_y = e.clientY;
+            window.addEventListener('mousemove', resize);
+            window.addEventListener('mouseup', stopResize);
+            selectField(element);
+        });
+
+        function resize(e) {
+            const width = original_w + (e.clientX - original_x) / zoomLevel;
+            const height = original_h + (e.clientY - original_y) / zoomLevel;
+            if (width > 30) {
+                element.style.width = width + 'px';
+                document.getElementById('field-width').value = Math.round(width);
+            }
+            if (height > 30) {
+                element.style.height = height + 'px';
+                document.getElementById('field-height').value = Math.round(height);
+            }
+        }
+
+        function stopResize() {
+            window.removeEventListener('mousemove', resize);
+            window.removeEventListener('mouseup', stopResize);
+            saveFieldChanges();
+        }
+    }
+});
+</script>
+{% endblock %}

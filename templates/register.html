@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Register Student - NIELIT ID System{% endblock %}
+
+{% block content %}
+<style>
+    .form-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .form-header {
+        background: linear-gradient(135deg, var(--nielit-blue) 0%, var(--nielit-accent) 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    .form-section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--nielit-blue);
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f0f2f5;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+        border: 1px solid #ced4da;
+    }
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 0 0.25rem rgba(0, 174, 239, 0.25);
+        border-color: var(--nielit-accent);
+    }
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.3rem;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card form-card mb-5">
+            <div class="form-header">
+                <h3 class="mb-0 fw-bold"><i class="fas fa-user-graduate me-2"></i> Student Registration Form</h3>
+                <p class="mb-0 opacity-75 mt-1">Please fill in all the details carefully to generate your ID Card.</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-section-title mt-0"><i class="fas fa-info-circle me-2"></i>Primary Details</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control form-control-lg" + (" is-invalid" if form.name.errors else ""), placeholder="Full Name") }}
+                            {% if form.name.errors %}<div class="invalid-feedback">{% for error in form.name.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.roll_number.label(class="form-label") }}
+                            {{ form.roll_number(class="form-control form-control-lg" + (" is-invalid" if form.roll_number.errors else ""), placeholder="Admission/Roll Number") }}
+                            {% if form.roll_number.errors %}<div class="invalid-feedback">{% for error in form.roll_number.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-book me-2"></i>Academic & Personal Information</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-4">
+                            {{ form.class_name.label(class="form-label") }}
+                            {{ form.class_name(class="form-control" + (" is-invalid" if form.class_name.errors else "")) }}
+                            {% if form.class_name.errors %}<div class="invalid-feedback">{% for error in form.class_name.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.section.label(class="form-label") }}
+                            {{ form.section(class="form-control" + (" is-invalid" if form.section.errors else "")) }}
+                            {% if form.section.errors %}<div class="invalid-feedback">{% for error in form.section.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.session_year.label(class="form-label") }}
+                            {{ form.session_year(class="form-control" + (" is-invalid" if form.session_year.errors else ""), placeholder="e.g. 2025-2026") }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-4">
+                            {{ form.date_of_birth.label(class="form-label") }}
+                            {{ form.date_of_birth(class="form-control" + (" is-invalid" if form.date_of_birth.errors else ""), type="date") }}
+                            {% if form.date_of_birth.errors %}<div class="invalid-feedback">{% for error in form.date_of_birth.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.blood_group.label(class="form-label") }}
+                            {{ form.blood_group(class="form-control" + (" is-invalid" if form.blood_group.errors else "")) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.contact_info.label(class="form-label") }}
+                            {{ form.contact_info(class="form-control" + (" is-invalid" if form.contact_info.errors else ""), placeholder="Phone Number") }}
+                            {% if form.contact_info.errors %}<div class="invalid-feedback">{% for error in form.contact_info.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-12">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="Email Address") }}
+                            {% if form.email.errors %}<div class="invalid-feedback">{% for error in form.email.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-users me-2"></i>Family & Address Details</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6">
+                            {{ form.father_name.label(class="form-label") }}
+                            {{ form.father_name(class="form-control" + (" is-invalid" if form.father_name.errors else ""), placeholder="Father's Full Name") }}
+                            {% if form.father_name.errors %}<div class="invalid-feedback">{% for error in form.father_name.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.mother_name.label(class="form-label") }}
+                            {{ form.mother_name(class="form-control" + (" is-invalid" if form.mother_name.errors else ""), placeholder="Mother's Full Name") }}
+                            {% if form.mother_name.errors %}<div class="invalid-feedback">{% for error in form.mother_name.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            {{ form.address.label(class="form-label") }}
+                            {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), rows="2", placeholder="Complete Residential Address") }}
+                            {% if form.address.errors %}<div class="invalid-feedback">{% for error in form.address.errors %}<span>{{ error }}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-camera-retro me-2"></i>Photograph Uploads</div>
+                    <div class="row mb-4 g-3">
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded bg-light h-100">
+                                {{ form.photo.label(class="form-label fw-bold text-primary") }}
+                                {{ form.photo(class="form-control form-control-sm" + (" is-invalid" if form.photo.errors else "")) }}
+                                <small class="text-muted mt-1 d-block">Student's Passport Photo</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded bg-light h-100">
+                                {{ form.father_photo.label(class="form-label fw-bold text-secondary") }}
+                                {{ form.father_photo(class="form-control form-control-sm") }}
+                                <small class="text-muted mt-1 d-block">Required for Parent ID</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 border rounded bg-light h-100">
+                                {{ form.mother_photo.label(class="form-label fw-bold text-secondary") }}
+                                {{ form.mother_photo(class="form-control form-control-sm") }}
+                                <small class="text-muted mt-1 d-block">Required for Parent ID</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">
+                            <i class="fas fa-check-circle me-2"></i> Submit Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

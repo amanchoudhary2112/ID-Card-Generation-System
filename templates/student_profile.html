@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} - Student Profile{% endblock %}
+
+{% block content %}
+<style>
+    .profile-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        overflow: hidden;
+        background: #fff;
+    }
+    .profile-banner {
+        background: linear-gradient(135deg, var(--nielit-blue) 0%, var(--nielit-accent) 100%);
+        height: 140px;
+        position: relative;
+    }
+    .student-photo {
+        width: 150px;
+        height: 180px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        background: #fff;
+        position: relative;
+        margin-top: -80px; /* Pulls image up into banner */
+        z-index: 2;
+    }
+    .profile-info-table td {
+        padding: 0.8rem 0.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f2f5;
+        color: #495057;
+    }
+    .profile-info-table td:first-child {
+        width: 40%;
+        color: #6c757d;
+        font-weight: 600;
+    }
+    .profile-info-table tr:last-child td {
+        border-bottom: none;
+    }
+    .qr-box {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px dashed #dee2e6;
+        display: inline-block;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+        <div class="profile-card mb-5">
+            <!-- Header Banner -->
+            <div class="profile-banner"></div>
+            
+            <div class="card-body p-4 p-xl-5 pt-0">
+                <div class="row">
+                    <!-- Photo & QR Column -->
+                    <div class="col-md-4 text-center">
+                        {% if student.photo_path and 'uploads' in student.photo_path %}
+                            <img src="{{ url_for('uploaded_file', filename=student.photo_path.split('static/uploads/')[-1]) }}" 
+                                 alt="Student Photo" class="student-photo mb-3">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center student-photo mb-3 mx-auto text-muted bg-light">
+                                <i class="fas fa-user fa-4x"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <h4 class="fw-bold mb-0 text-dark">{{ student.name }}</h4>
+                        <p class="text-muted fw-bold mb-4">Student</p>
+
+                        {% if student.qr_code_path and 'uploads' in student.qr_code_path %}
+                            <div class="qr-box mt-3">
+                                <img src="{{ url_for('uploaded_file', filename=student.qr_code_path.split('static/uploads/')[-1]) }}" 
+                                     alt="QR Code" class="img-fluid rounded" style="max-width: 100px;">
+                                <p class="text-muted mt-2 mb-0" style="font-size: 0.8rem;"><i class="fas fa-qrcode"></i> Scan to Verify</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Details Column -->
+                    <div class="col-md-8 pt-4 pt-md-5 mt-md-2">
+                        <div class="bg-light rounded p-4 border border-light">
+                            <h5 class="border-bottom pb-2 mb-3 text-primary"><i class="fas fa-info-circle me-2"></i>Official Details</h5>
+                            <table class="table table-borderless profile-info-table mb-0">
+                                <tbody>
+                                    <tr>
+                                        <td><i class="fas fa-id-badge me-2 text-muted"></i>Admission No:</td>
+                                        <td class="fw-bold text-dark">{{ student.roll_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-chalkboard-teacher me-2 text-muted"></i>Class & Section:</td>
+                                        <td class="fw-bold">{{ student.class_name }} - {{ student.section }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-calendar-alt me-2 text-muted"></i>Academic Session:</td>
+                                        <td>{{ student.session_year }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-birthday-cake me-2 text-muted"></i>Date of Birth:</td>
+                                        <td>{{ student.date_of_birth.strftime('%d %B, %Y') if student.date_of_birth else 'N/A' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-tint me-2 text-danger opacity-75"></i>Blood Group:</td>
+                                        <td class="text-danger fw-bold">{{ student.blood_group or 'N/A' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-user-friends me-2 text-muted"></i>Parents:</td>
+                                        <td>{{ student.father_name or 'N/A' }} / {{ student.mother_name or 'N/A' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-phone me-2 text-muted"></i>Contact:</td>
+                                        <td>{{ student.contact_info }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fas fa-map-marker-alt me-2 text-muted"></i>Address:</td>
+                                        <td>{{ student.address or 'N/A' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if current_user.is_authenticated %}
+                <div class="d-flex justify-content-center gap-3 mt-5 pt-4 border-top">
+                    {% if can_gen_student_id %}
+                    <a href="{{ url_for('download_student_id', student_id=student.id) }}" 
+                       class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                        <i class="fas fa-download me-2"></i> Student ID
+                    </a>
+                    {% endif %}
+
+                    {% if can_gen_parent_id %}
+                    <a href="{{ url_for('download_parent_id', student_id=student.id) }}" 
+                       class="btn btn-outline-info btn-lg rounded-pill px-4 shadow-sm">
+                        <i class="fas fa-download me-2"></i> Parent ID
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

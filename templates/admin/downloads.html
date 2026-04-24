@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Downloads - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="fas fa-cloud-download-alt text-primary"></i> My Downloads</h2>
+        <p class="text-muted">Your bulk PDF generation jobs will appear here. The page will auto-refresh to check for completed files.</p>
+        <hr>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Requested</th>
+                    <th>Card Type</th>
+                    <th>Layout</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+    {% for job in jobs %}
+    <tr>
+        <td>{{ job.created_at_str }} UTC</td>
+        <td>{{ job.card_type }}</td>
+        <td>{{ job.layout }}</td>
+        <td>
+            {% if job.status == 'complete' %}
+                <span class="badge bg-success"><i class="fas fa-check"></i> Complete</span>
+            {% elif job.status == 'processing' %}
+                <span class="badge bg-info"><i class="fas fa-spinner fa-spin"></i> Processing...</span>
+            {% elif job.status == 'pending' %}
+                <span class="badge bg-secondary"><i class="fas fa-clock"></i> Pending</span>
+            {% else %}
+                <span class="badge bg-danger"><i class="fas fa-times"></i> Failed</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if job.status == 'complete' %}
+                <a href="{{ job.file_path }}" class="btn btn-sm btn-success" download="{{ job.file_name }}">
+                    <i class="fas fa-download"></i> Download
+                </a>
+
+                <form action="{{ job.delete_url }}" method="POST" class="d-inline ms-1" onsubmit="return confirm('Are you sure?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type.submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </form>
+
+            {% else %}
+                <button class="btn btn-sm btn-secondary" disabled>Not Ready</button>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="5" class="text-center">No download jobs found.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh the page if there are pending or processing jobs
+    document.addEventListener('DOMContentLoaded', function() {
+        const jobs = {{ jobs|tojson }};
+        const needsRefresh = jobs.some(job => job.status === 'pending' || job.status === 'processing');
+
+        if (needsRefresh) {
+            setTimeout(() => {
+                location.reload();
+            }, 10000); // Refresh every 10 seconds
+        }
+    });
+</script>
+{% endblock %}

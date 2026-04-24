@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Add Faculty - Admin Panel{% endblock %}
+
+{% block content %}
+<style>
+    .form-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .form-header {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%); /* Green theme for faculty */
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    .form-section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #198754;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f0f2f5;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+        border: 1px solid #ced4da;
+    }
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 0 0.25rem rgba(32, 201, 151, 0.25);
+        border-color: #20c997;
+    }
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 0.3rem;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card form-card mb-5">
+            <div class="form-header">
+                <h3 class="mb-0 fw-bold"><i class="fas fa-user-tie me-2"></i> New Faculty Registration</h3>
+                <p class="mb-0 opacity-75 mt-1">Official portal for adding new staff and faculty records.</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-section-title mt-0"><i class="fas fa-id-badge me-2"></i>Primary Details</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control form-control-lg" + (" is-invalid" if form.name.errors else ""), placeholder="Full Legal Name") }}
+                            {% if form.name.errors %}<div class="invalid-feedback">{% for e in form.name.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.employee_id.label(class="form-label") }}
+                            {{ form.employee_id(class="form-control form-control-lg" + (" is-invalid" if form.employee_id.errors else ""), placeholder="Official Emp ID") }}
+                            {% if form.employee_id.errors %}<div class="invalid-feedback">{% for e in form.employee_id.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-briefcase me-2"></i>Professional Information</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-6">
+                            {{ form.designation.label(class="form-label") }}
+                            {{ form.designation(class="form-control" + (" is-invalid" if form.designation.errors else ""), placeholder="e.g. Senior Lecturer, Admin") }}
+                            {% if form.designation.errors %}<div class="invalid-feedback">{% for e in form.designation.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.employment_type.label(class="form-label") }}
+                            {{ form.employment_type(class="form-control" + (" is-invalid" if form.employment_type.errors else "")) }}
+                            {% if form.employment_type.errors %}<div class="invalid-feedback">{% for e in form.employment_type.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-user me-2"></i>Personal Information</div>
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-4">
+                            {{ form.date_of_birth.label(class="form-label") }}
+                            {{ form.date_of_birth(class="form-control" + (" is-invalid" if form.date_of_birth.errors else ""), type="date") }}
+                            {% if form.date_of_birth.errors %}<div class="invalid-feedback">{% for e in form.date_of_birth.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.blood_group.label(class="form-label") }}
+                            {{ form.blood_group(class="form-control") }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.contact_info.label(class="form-label") }}
+                            {{ form.contact_info(class="form-control" + (" is-invalid" if form.contact_info.errors else ""), placeholder="Phone Number") }}
+                            {% if form.contact_info.errors %}<div class="invalid-feedback">{% for e in form.contact_info.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 g-3">
+                        <div class="col-md-12">
+                            {{ form.father_name.label(class="form-label") }}
+                            {{ form.father_name(class="form-control" + (" is-invalid" if form.father_name.errors else ""), placeholder="Father's Full Name") }}
+                            {% if form.father_name.errors %}<div class="invalid-feedback">{% for e in form.father_name.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 g-3">
+                        <div class="col-md-12">
+                            {{ form.address.label(class="form-label") }}
+                            {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), rows="2", placeholder="Complete Residential Address") }}
+                            {% if form.address.errors %}<div class="invalid-feedback">{% for e in form.address.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="fas fa-camera me-2"></i>Photograph Upload</div>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded bg-light">
+                                {{ form.photo.label(class="form-label fw-bold text-success") }}
+                                {{ form.photo(class="form-control form-control-sm" + (" is-invalid" if form.photo.errors else "")) }}
+                                <small class="text-muted mt-1 d-block">Upload passport size photo (.jpg/.png under 1MB)</small>
+                                {% if form.photo.errors %}<div class="invalid-feedback d-block">{% for e in form.photo.errors %}<span>{{e}}</span>{% endfor %}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 text-center">
+                        <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill shadow-sm">
+                            <i class="fas fa-check-circle me-2"></i> Register Faculty
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

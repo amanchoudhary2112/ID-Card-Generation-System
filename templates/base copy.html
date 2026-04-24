@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NIELIT ID Card Generation System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nielit-blue: #233985; /* NIELIT Primary Blue */
+            --nielit-accent: #00AEEF; /* NIELIT Accent Cyan */
+            --light-gray: #f4f6f9;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background-color: var(--nielit-blue);
+            border-bottom: 4px solid var(--nielit-accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        
+        .navbar-dark .navbar-nav .nav-link {
+            font-weight: 500;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .card-header {
+            background-color: var(--nielit-blue);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background-color: var(--nielit-blue);
+            border-color: var(--nielit-blue);
+        }
+        .btn-primary:hover {
+            background-color: #17265c; /* Darker blue for hover */
+            border-color: #17265c;
+        }
+
+        .btn-gold {
+            background-color: var(--nielit-accent);
+            border-color: var(--nielit-accent);
+            color: #fff;
+        }
+        .btn-gold:hover {
+            background-color: #008fcc;
+            border-color: #008fcc;
+            color: #fff;
+        }
+
+        .text-primary { color: var(--nielit-blue) !important; }
+        .bg-primary { background-color: var(--nielit-blue) !important; }
+
+        .navbar-logo {
+            height: 80px;
+            width: auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%; 
+            padding: 3px;
+            border: 2px solid var(--nielit-accent);
+        }
+
+        /* --- New Professional Footer Styling --- */
+        main {
+            flex: 1; /* Pushes footer to the bottom of the viewport */
+        }
+        
+        .footer {
+            background-color: #17265c; /* Deep institutional blue */
+            color: white;
+            padding: 30px 0 20px 0;
+            margin-top: auto;
+            border-top: 4px solid var(--nielit-accent);
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .developer-credit {
+            font-size: 0.95rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .developer-credit .highlight-name {
+            color: var(--nielit-accent);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            animation: softPulse 3s infinite; /* Replaces harsh flashing with a professional pulse */
+        }
+
+        .developer-credit .student-badge {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { 
+                opacity: 0.9; 
+                text-shadow: 0 0 0px rgba(0, 174, 239, 0); 
+            }
+            50% { 
+                opacity: 1; 
+                text-shadow: 0 0 12px rgba(0, 174, 239, 0.7); 
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="NIELIT Logo" class="navbar-logo me-2">
+                NIELIT ID System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('register') }}">Register Student</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('add_faculty') }}">Register Faculty</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light btn-sm ms-2" href="{{ url_for('admin_logout') }}">Logout ({{ current_user.username }})</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_login') }}">Admin Login</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-5 mb-5">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="fas {{ 'fa-exclamation-triangle' if category == 'error' else 'fa-check-circle' }} me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="footer-copyright">&copy; 2026 National Institute of Electronics & Information Technology (NIELIT). All Rights Reserved.</p>
+            
+            <!-- Developer Credit Section -->
+            <div class="developer-credit">
+                <span>Developed and Maintained by <span class="highlight-name">Aman Choudhary</span></span>
+                <span class="d-none d-md-inline text-white-50 px-2">|</span> 
+                <span class="d-block d-md-inline student-badge mt-1 mt-md-0">Student, BCA Final Year</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

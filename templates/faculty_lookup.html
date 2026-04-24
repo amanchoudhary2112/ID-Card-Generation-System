@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Profile Lookup{% endblock %}
+
+{% block content %}
+<style>
+    .lookup-card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .lookup-header {
+        background: linear-gradient(135deg, var(--nielit-blue) 0%, var(--nielit-accent) 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    .form-control {
+        border-radius: 8px;
+        padding: 0.8rem 1rem;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+    }
+    .form-control:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(0, 174, 239, 0.25);
+        border-color: var(--nielit-accent);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card lookup-card">
+                <div class="lookup-header">
+                    <div class="bg-white text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 30px;">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="mb-0 fw-bold">Find Your Profile</h3>
+                    <p class="mb-0 opacity-75 mt-1">Enter your details to view your official records.</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            {{ form.employee_id.label(class="form-label") }}
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-id-badge text-muted"></i></span>
+                                {{ form.employee_id(class="form-control border-start-0" + (" is-invalid" if form.employee_id.errors else ""), placeholder="e.g. EMP12345") }}
+                                {% if form.employee_id.errors %}
+                                  <div class="invalid-feedback">
+                                    {% for error in form.employee_id.errors %}<span>{{ error }}</span>{% endfor %}
+                                  </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-5">
+                            {{ form.date_of_birth.label(class="form-label") }}
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-calendar-alt text-muted"></i></span>
+                                {{ form.date_of_birth(class="form-control border-start-0" + (" is-invalid" if form.date_of_birth.errors else ""), type="date") }}
+                                 {% if form.date_of_birth.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.date_of_birth.errors %}<span>{{ error }}</span>{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg rounded-pill shadow-sm") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

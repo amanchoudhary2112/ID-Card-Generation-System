@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - NIELIT ID System{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Ambient Background Effects */
+    .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(100px);
+        z-index: -1;
+        pointer-events: none;
+        animation: floatOrb 25s infinite alternate ease-in-out;
+    }
+    
+    .orb-1 {
+        top: -10%; left: -5%;
+        width: 50vw; height: 50vw;
+        background: rgba(0, 174, 239, 0.15); /* NIELIT Cyan */
+    }
+    
+    .orb-2 {
+        bottom: -20%; right: -10%;
+        width: 60vw; height: 60vw;
+        background: rgba(35, 57, 133, 0.12); /* NIELIT Blue */
+        animation-delay: -5s;
+    }
+
+    .orb-3 {
+        top: 30%; left: 40%;
+        width: 35vw; height: 35vw;
+        background: rgba(13, 110, 253, 0.08); /* Bright Blue */
+        animation-delay: -10s;
+    }
+
+    @keyframes floatOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(5%, 10%) scale(1.1); }
+        100% { transform: translate(-5%, -5%) scale(0.95); }
+    }
+
+    /* Core Glassmorphism Card Style */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 35px rgba(35, 57, 133, 0.06);
+        border-radius: 20px;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        overflow: hidden;
+    }
+
+    /* Premium Dashboard Styles */
+    .dashboard-welcome-banner {
+        background: linear-gradient(135deg, rgba(35, 57, 133, 0.95) 0%, rgba(0, 174, 239, 0.85) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 24px;
+        padding: 2.5rem 3rem;
+        color: white;
+        box-shadow: 0 15px 35px rgba(35, 57, 133, 0.2);
+        margin-bottom: 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .dashboard-welcome-banner::after {
+        content: '';
+        position: absolute;
+        top: -50%; right: -10%;
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .stat-card {
+        padding: 1.8rem 1.5rem;
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 45px rgba(35, 57, 133, 0.12);
+        border-color: rgba(255, 255, 255, 1);
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .stat-icon {
+        width: 60px; height: 60px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    /* Gradient Icon Backgrounds */
+    .grad-students { background: linear-gradient(135deg, #0d6efd 0%, #00AEEF 100%); }
+    .grad-faculty { background: linear-gradient(135deg, #198754 0%, #20c997 100%); }
+    .grad-templates { background: linear-gradient(135deg, #6f42c1 0%, #d63384 100%); }
+    .grad-recent { background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%); }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: var(--nielit-dark);
+        line-height: 1.1;
+        margin-top: 0.5rem;
+        letter-spacing: -1px;
+    }
+
+    .panel-header {
+        padding: 1.8rem 1.8rem 0.5rem 1.8rem;
+        background: transparent;
+        border-bottom: none;
+        position: relative;
+    }
+
+    /* Management Module Action Tiles */
+    .action-tile {
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        padding: 2rem 1rem;
+        text-align: center;
+        text-decoration: none;
+        color: var(--nielit-dark);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        display: block;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+
+    .action-tile:hover {
+        color: #ffffff;
+        transform: translateY(-5px) scale(1.02);
+        border-color: transparent;
+    }
+
+    .action-tile-icon {
+        width: 65px; height: 65px;
+        margin: 0 auto 1.2rem auto;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.8rem;
+        background: #ffffff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .action-tile:hover .action-tile-icon {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        box-shadow: none;
+    }
+
+    /* Distinct Colors for each tile */
+    .tile-students .action-tile-icon { color: #0d6efd; }
+    .tile-students:hover {
+        background: linear-gradient(135deg, #0d6efd 0%, #00AEEF 100%);
+        box-shadow: 0 15px 30px rgba(13, 110, 253, 0.3);
+    }
+
+    .tile-faculty .action-tile-icon { color: #198754; }
+    .tile-faculty:hover {
+        background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+        box-shadow: 0 15px 30px rgba(25, 135, 84, 0.3);
+    }
+
+    .tile-upload .action-tile-icon { color: #fd7e14; }
+    .tile-upload:hover {
+        background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%);
+        box-shadow: 0 15px 30px rgba(253, 126, 20, 0.3);
+    }
+
+    .tile-templates .action-tile-icon { color: #6f42c1; }
+    .tile-templates:hover {
+        background: linear-gradient(135deg, #6f42c1 0%, #d63384 100%);
+        box-shadow: 0 15px 30px rgba(111, 66, 193, 0.3);
+    }
+
+    /* Recent Registrations Feed */
+    .recent-list-item {
+        border: none;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        padding: 1.2rem 1.8rem;
+        background: transparent;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .recent-list-item:hover {
+        background: rgba(255, 255, 255, 0.9);
+        border-left: 5px solid var(--nielit-accent);
+        color: inherit;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+    }
+
+    .recent-list-item:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<!-- Background Ambient Orbs -->
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+
+<!-- Welcome Banner -->
+<div class="dashboard-welcome-banner">
+    <div class="position-relative" style="z-index: 2;">
+        <h2 class="fw-bold mb-2">Welcome Back, Administrator</h2>
+        <p class="mb-0 opacity-75" style="font-size: 1.1rem; font-weight: 500;">Manage students, faculty, and official ID card templates efficiently.</p>
+    </div>
+</div>
+
+<!-- Key Statistics -->
+<div class="row mb-5 g-4">
+    <!-- Total Students -->
+    <div class="col-md-3">
+        <div class="glass-card stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Students</p>
+                    <div class="stat-value">{{ total_students }}</div>
+                </div>
+                <div class="stat-icon grad-students">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Faculty -->
+    <div class="col-md-3">
+        <div class="glass-card stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">Total Faculty</p>
+                    <div class="stat-value">{{ total_faculty }}</div>
+                </div>
+                <div class="stat-icon grad-faculty">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Templates -->
+    <div class="col-md-3">
+        <div class="glass-card stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">Active Templates</p>
+                    <div class="stat-value">{{ templates_count }}</div>
+                </div>
+                <div class="stat-icon grad-templates">
+                    <i class="fas fa-id-card"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Adds -->
+    <div class="col-md-3">
+        <div class="glass-card stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 fw-bold text-uppercase" style="font-size: 0.85rem; letter-spacing: 0.5px;">Recent Adds</p>
+                    <div class="stat-value">{{ recent_students|length }}</div>
+                </div>
+                <div class="stat-icon grad-recent">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Panels -->
+<div class="row g-4 mb-5">
+    
+    <!-- Quick Actions Panel -->
+    <div class="col-xl-7 col-lg-6">
+        <div class="glass-card">
+            <div class="panel-header">
+                <h5 class="fw-bold text-dark mb-0"><i class="fas fa-layer-group text-primary me-2"></i> Management Modules</h5>
+                <p class="text-muted small mt-1 mb-0">Select an area to manage or update records.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('admin_manage') }}" class="action-tile tile-students">
+                            <div class="action-tile-icon"><i class="fas fa-users"></i></div>
+                            <h6 class="fw-bold mb-0">Manage Students</h6>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('manage_faculty') }}" class="action-tile tile-faculty">
+                            <div class="action-tile-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                            <h6 class="fw-bold mb-0">Manage Faculty</h6>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('bulk_upload') }}" class="action-tile tile-upload">
+                            <div class="action-tile-icon"><i class="fas fa-file-excel"></i></div>
+                            <h6 class="fw-bold mb-0">Bulk Data Upload</h6>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('manage_templates') }}" class="action-tile tile-templates">
+                            <div class="action-tile-icon"><i class="fas fa-paint-roller"></i></div>
+                            <h6 class="fw-bold mb-0">ID Card Templates</h6>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Registrations Feed -->
+    <div class="col-xl-5 col-lg-6">
+        <div class="glass-card d-flex flex-column" style="height: 100%;">
+            <div class="panel-header">
+                <h5 class="fw-bold text-dark mb-0"><i class="fas fa-history text-primary me-2"></i> Recent Registrations</h5>
+            </div>
+            <div class="card-body p-0 mt-3 flex-grow-1">
+                {% if recent_students %}
+                    <div class="list-group list-group-flush rounded-bottom pb-2">
+                        {% for student in recent_students %}
+                            <a href="{{ url_for('student_profile', student_id=student.id) }}" class="recent-list-item">
+                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 45px; height: 45px; color: var(--nielit-accent); font-size: 1.2rem;">
+                                            <i class="fas fa-user-graduate"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">{{ student.name }}</h6>
+                                            <small class="text-muted fw-medium">Roll: {{ student.roll_number }} &bull; Class {{ student.class_name }}-{{ student.section }}</small>
+                                        </div>
+                                    </div>
+                                    <small class="badge bg-light text-dark border px-2 py-1 shadow-sm">{{ student.created_at.strftime('%b %d') }}</small>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted p-5 mt-4">
+                        <i class="fas fa-inbox fa-4x mb-3 opacity-25" style="color: var(--nielit-blue);"></i>
+                        <p class="mb-0 fw-medium">No recent student registrations found.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
